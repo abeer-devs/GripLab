@@ -2,6 +2,8 @@
 
 GripLab guides a writer through seven pen grips (four common grips and three suggested for hand osteoarthritis) and compares readings from four force-sensitive resistors in a glove. The dashboard includes a hand heatmap, four sensor traces, optional comfort ratings and CSV import/export.
 
+**[Download the latest code as a ZIP](https://github.com/abeer-devs/GripLab/archive/refs/heads/main.zip)**. GitHub builds this file from the current `main` branch, so it always matches the code here. Unzip it and follow the steps below.
+
 ## Try it without an Arduino
 
 1. Open a terminal in this folder with Node.js 20 or later installed.

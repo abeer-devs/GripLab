@@ -1,0 +1,5 @@
+node_modules/
+
+# old A0-A3 copy and shareable zips
+/GripLab/
+*.zip

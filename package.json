@@ -1,0 +1,14 @@
+{
+  "name": "griplab",
+  "version": "1.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "serialport": "13.0.0"
+  }
+}

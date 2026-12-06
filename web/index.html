@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4f0">
+  <title>GripLab · Writing grip study</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Study navigation">
+      <a class="wordmark" href="#overview" aria-label="GripLab overview">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 21h5l4-11 4 14 4-10h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>GripLab<small>Writing pressure study</small></span>
+      </a>
+      <nav id="navigation" aria-label="Workspace"></nav>
+      <div id="device" class="device"></div>
+    </aside>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <dialog id="usb-dialog" class="usb-dialog" aria-labelledby="usb-title">
+    <form id="usb-form">
+      <h2 id="usb-title">Connect Arduino over USB</h2>
+      <p>Plug in the Uno with a USB data cable. Close Arduino IDE’s Serial Monitor and Plotter if either is open.</p>
+      <label class="field" id="usb-port-field" hidden>USB serial port<select id="usb-port"></select></label>
+      <p id="usb-status" class="usb-status" role="status"></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" data-action="refresh-ports">Refresh ports</button>
+        <button class="button" type="button" data-action="close-usb">Cancel</button>
+        <button class="button primary" type="submit" id="usb-connect" disabled>Connect</button>
+      </div>
+    </form>
+  </dialog>
+  <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+  <div id="notice" class="notice" role="status" aria-atomic="true"></div>
+</body>
+</html>

@@ -104,7 +104,9 @@ main { width: 100%; max-width: 1510px; padding: 37px clamp(24px, 3vw, 51px) 34px
 .series-key i { width: 11px; height: 3px; border-radius: 1px; }
 .trace-foot { color: var(--subtle); border-top: 1px solid var(--line); padding-top: 9px; margin-top: auto; font-size: .78rem; }
 .overview-trials { margin-top: 29px; }
-.trial-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--paper); border-radius: 13px; }
+.strip-title { margin: 16px 0 8px; color: var(--subtle); font-size: .8rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
+.strip-title:first-of-type { margin-top: 0; }
+.trial-strip { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); border: 1px solid var(--line); background: var(--paper); border-radius: 13px; }
 .trial-strip a { display: grid; gap: 5px; min-width: 0; padding: 13px 15px 15px; text-decoration: none; border-right: 1px solid var(--line); }
 .trial-strip a:first-child { border-radius: 12px 0 0 12px; }
 .trial-strip a:last-child { border: 0; border-radius: 0 12px 12px 0; }
@@ -127,6 +129,8 @@ main { width: 100%; max-width: 1510px; padding: 37px clamp(24px, 3vw, 51px) 34px
 .grip-preview-head span, .grip-preview figcaption { color: var(--subtle); font-size: .81rem; }
 .grip-photo { position: relative; width: min(100%, 390px); aspect-ratio: 180 / 113; margin-inline: auto; overflow: hidden; }
 .grip-photo img { position: absolute; display: block; width: calc(1406 / 180 * 100%); height: calc(761 / 113 * 100%); left: calc(var(--crop-x) / 180 * -100%); top: calc(var(--crop-y) / 113 * -100%); max-width: none; }
+.grip-cues { display: grid; gap: 9px; margin: 12px 0 4px; padding: 0 14px 0 32px; font-size: .9rem; line-height: 1.4; }
+.grip-cues li::marker { color: var(--accent); }
 .grip-preview figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 7px 12px 10px; }
 .grip-title { font: 400 2.2rem/1.07 var(--display); letter-spacing: -.028em; margin-bottom: 11px; }
 .trial-instruction { color: var(--subtle); max-width: 60ch; }

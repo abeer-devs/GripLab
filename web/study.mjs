@@ -11,6 +11,22 @@ export const GRIPS = [
   { id: 'lateral-quadrupod', name: 'Lateral quadrupod', short: 'Four fingers, thumb across',
     thumbAcross: true, fourFingers: true, preview: [630, 647],
     instruction: 'Bring your thumb across the side of your index finger. Keep your index and middle fingers on the pen and let the pen rest against your ring finger.', profile: [311, 227, 205, 159] },
+  // Osteoarthritis grips: no photo in the reference image, so each lists cues and its source instead.
+  { id: 'built-up-tripod', group: 'oa', name: 'Built-up barrel', short: 'Tripod on a thick pen',
+    thumbAcross: false, fourFingers: false, preview: null, contacts: 3, caption: 'Wide, soft barrel',
+    cues: ['Use a large-barrel pen or slide a foam or rubber grip over the pen', 'Hold it in a relaxed tripod', 'Grip only as firmly as you need to'],
+    source: ['Mayo Clinic', 'https://www.mayoclinic.org/diseases-conditions/arthritis/in-depth/joint-protection/art-20546794'],
+    instruction: 'Use a large-barrel pen or slide a foam or rubber grip over the pen. Hold it in a relaxed tripod and keep your grip light.', profile: [150, 190, 140, 30] },
+  { id: 'bent-thumb-tripod', group: 'oa', name: 'Bent-thumb tripod', short: 'Thumb tip bent, wrist up',
+    thumbAcross: false, fourFingers: false, preview: null, contacts: 3, caption: 'Thumb tip joint stays bent',
+    cues: ['Keep the top joint of your thumb bent, not pressed flat or bent backwards', 'Tilt your wrist slightly back', 'Hold the pen further up, not pinched at the fingertips'],
+    source: ['South Tees NHS hand therapy', 'https://www.southtees.nhs.uk/?p=21484'],
+    instruction: 'Hold a tripod grip with the top joint of your thumb kept bent and your wrist tilted slightly back. Avoid pinching the pen at your fingertips.', profile: [170, 240, 150, 25] },
+  { id: 'interdigital', group: 'oa', name: 'Interdigital', short: 'Pen between index and middle',
+    thumbAcross: false, fourFingers: false, preview: null, contacts: 3, caption: 'Pen rests between index and middle fingers',
+    cues: ['Rest the pen in the gap between your index and middle fingers', 'Let your thumb steady the pen lightly', 'Move the pen with your fingertips'],
+    source: ['ASSH hand therapist', 'https://www.assh.org/handcare/blog/advice-from-a-certified-hand-therapist-modifications-to-pencil-grip-for-handwriting'],
+    instruction: 'Rest the pen in the gap between your index and middle fingers. Steady it lightly with your thumb and guide it with your fingertips.', profile: [80, 200, 210, 60] },
 ];
 
 export const LOCATIONS = {

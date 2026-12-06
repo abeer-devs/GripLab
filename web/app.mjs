@@ -163,14 +163,14 @@ function overview() {
   const completed = GRIPS.filter(currentRecord).length;
   const next = Math.max(0, GRIPS.findIndex((grip) => !currentRecord(grip)));
   const demo = state.source === 'demo';
-  return `${header('Grip study', 'Measure how sensor load shifts across four writing grips.', csvActions())}
+  return `${header('Grip study', 'Measure how sensor load shifts across common and osteoarthritis-friendly writing grips.', csvActions())}
     <div class="live-grid">
       ${mapPanel(state.mapping, 'Pressure map', 'Relative load at each glove sensor', feedBadge())}
       ${tracePanel(state.mapping, 'Sensor readings', 'Rolling 8-second window', demo ? '20 Hz' : 'A1–A4', '<span id="live-detail"></span>')}
     </div>
     <section class="overview-trials" aria-labelledby="guided-title">
-      <header class="section-head"><div><h2 id="guided-title">Guided trials</h2><p>${completed} of ${GRIPS.length} grips recorded · ${state.duration} seconds per grip</p></div><a class="button primary" href="#${completed === 4 ? 'compare' : `trials/${next + 1}`}">${completed === 4 ? 'Compare grips' : completed ? 'Continue trials' : 'Start guided trials'}${icon('arrow', 16)}</a></header>
-      <div class="trial-strip">${GRIPS.map((grip, index) => `<a href="#trials/${index + 1}"><span class="trial-index"><span>${String(index + 1).padStart(2, '0')}</span>${currentRecord(grip) ? `<span class="done" aria-label="Recorded">${icon('check', 15)}</span>` : ''}</span><strong>${grip.name}</strong><small>${grip.short}</small></a>`).join('')}</div>
+      <header class="section-head"><div><h2 id="guided-title">Guided trials</h2><p>${completed} of ${GRIPS.length} grips recorded · ${state.duration} seconds per grip</p></div><a class="button primary" href="#${completed === GRIPS.length ? 'compare' : `trials/${next + 1}`}">${completed === GRIPS.length ? 'Compare grips' : completed ? 'Continue trials' : 'Start guided trials'}${icon('arrow', 16)}</a></header>
+      ${[['common', 'Common grips'], ['oa', 'Osteoarthritis grips']].map(([group, title]) => `<h3 class="strip-title">${title}</h3><div class="trial-strip" style="--n:${GRIPS.filter((grip) => (grip.group ?? 'common') === group).length}">${GRIPS.map((grip, index) => (grip.group ?? 'common') !== group ? '' : `<a href="#trials/${index + 1}"><span class="trial-index"><span>${String(index + 1).padStart(2, '0')}</span>${currentRecord(grip) ? `<span class="done" aria-label="Recorded">${icon('check', 15)}</span>` : ''}</span><strong>${grip.name}</strong><small>${grip.short}</small></a>`).join('')}</div>`).join('')}
       <p class="inline-note">Readings are sensor counts. Use the same glove, pen and writing sample for each trial.</p>
     </section>`;
 }
@@ -188,27 +188,27 @@ function trialPage() {
   const recording = state.trial;
   const saved = currentRecord(grip);
   const needsZero = state.source === 'arduino' && !state.zero;
-  const contactCount = grip.fourFingers ? 4 : 3;
-  const thumbPosition = grip.thumbAcross ? 'Thumb crosses the index finger' : 'Thumb opposes the index finger';
-  const [previewX, previewY] = grip.preview;
+  const contactCount = grip.contacts ?? (grip.fourFingers ? 4 : 3);
+  const thumbPosition = grip.caption ?? (grip.thumbAcross ? 'Thumb crosses the index finger' : 'Thumb opposes the index finger');
+  const [previewX, previewY] = grip.preview ?? [0, 0];
   return `${header('Guided trials', 'Write the same sentence with each grip, then rate how it felt.', feedBadge())}
     <div class="trial-layout">
       <section class="panel trial-workspace" aria-labelledby="current-grip">
         <div class="grip-instructions"><h2 class="grip-title" id="current-grip">${grip.name}</h2><p class="trial-instruction">${grip.instruction}</p></div>
         <figure class="grip-preview">
           <div class="grip-preview-head"><strong>Grip preview</strong><span>${contactCount} contact points</span></div>
-          <div class="grip-photo" id="grip-preview" style="--crop-x:${previewX};--crop-y:${previewY}"><img src="/assets/pencil-grip-reference.png" width="1406" height="761" draggable="false" alt="${grip.name} grip. ${thumbPosition}. ${grip.fourFingers ? 'The ring finger supports the pencil.' : 'The middle finger supports the pencil.'}"></div>
-          <figcaption><span>${thumbPosition}</span><a href="https://link.springer.com/article/10.1007/s11145-026-10876-4#appendices" target="_blank" rel="noopener noreferrer">Image source</a></figcaption>
+          ${grip.preview ? `<div class="grip-photo" id="grip-preview" style="--crop-x:${previewX};--crop-y:${previewY}"><img src="/assets/pencil-grip-reference.png" width="1406" height="761" draggable="false" alt="${grip.name} grip. ${thumbPosition}. ${grip.fourFingers ? 'The ring finger supports the pencil.' : 'The middle finger supports the pencil.'}"></div>
+          <figcaption><span>${thumbPosition}</span><a href="https://link.springer.com/article/10.1007/s11145-026-10876-4#appendices" target="_blank" rel="noopener noreferrer">Image source</a></figcaption>` : `<ul class="grip-cues" id="grip-preview">${grip.cues.map((cue) => `<li>${cue}</li>`).join('')}</ul><figcaption><span>${thumbPosition}</span><a href="${grip.source[1]}" target="_blank" rel="noopener noreferrer">Source: ${grip.source[0]}</a></figcaption>`}
         </figure>
         <div class="trial-controls">
         <div class="writing-sample"><p>Write this sentence repeatedly on paper</p><blockquote>${SAMPLE_SENTENCE}</blockquote></div>
         ${recording ? `<div class="timer"><span id="timer-label" role="status">Get ready</span><strong id="timer-value" aria-hidden="true">3</strong></div><progress id="progress" max="100" value="0" aria-label="Recording progress"></progress><button class="button" data-action="cancel">Cancel trial</button>` :
           `<div class="control-row">${durationField()}${needsZero ? '<a class="button primary" href="#setup">Zero the glove</a>' : `<button class="button primary" data-action="start">${saved ? 'Record again' : 'Record trial'}${icon('arrow', 16)}</button>`}</div>`}
-        ${saved && !recording ? `<div class="rating"><p class="inline-note">Saved ${number(saved.samples.length)} samples. ${state.source === 'demo' ? 'The sensor data for this trial is simulated.' : 'How did this grip feel while writing?'}</p><div class="control-row">${ratingField(saved)}<a class="button" href="#${state.grip < 3 ? `trials/${state.grip + 2}` : 'compare'}">${state.grip < 3 ? 'Next grip' : 'Compare grips'}${icon('arrow', 15)}</a></div></div>` : ''}
+        ${saved && !recording ? `<div class="rating"><p class="inline-note">Saved ${number(saved.samples.length)} samples. ${state.source === 'demo' ? 'The sensor data for this trial is simulated.' : 'How did this grip feel while writing?'}</p><div class="control-row">${ratingField(saved)}<a class="button" href="#${state.grip < GRIPS.length - 1 ? `trials/${state.grip + 2}` : 'compare'}">${state.grip < GRIPS.length - 1 ? 'Next grip' : 'Compare grips'}${icon('arrow', 15)}</a></div></div>` : ''}
         ${!recording && !saved && !needsZero ? '<p class="inline-note">Start writing when the countdown ends. Stop and rest your hand between trials.</p>' : ''}
         </div>
       </section>
-      <section class="panel" aria-label="Trial order"><header class="panel-head"><div><h2>Trial order</h2><p>${GRIPS.filter(currentRecord).length} of 4 recorded at ${state.duration} seconds</p></div></header>
+      <section class="panel" aria-label="Trial order"><header class="panel-head"><div><h2>Trial order</h2><p>${GRIPS.filter(currentRecord).length} of ${GRIPS.length} recorded at ${state.duration} seconds</p></div></header>
         <ol class="trial-steps">${GRIPS.map((step, index) => `<li><a href="#trials/${index + 1}" ${index === state.grip ? 'aria-current="step"' : ''}><span>${String(index + 1).padStart(2, '0')}</span><span>${step.name}</span>${currentRecord(step) ? `<span class="done" aria-label="Recorded">${icon('check', 16)}</span>` : ''}</a></li>`).join('')}</ol>
       </section>
     </div>`;

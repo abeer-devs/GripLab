@@ -28,6 +28,7 @@ The sketch expects one voltage divider per FSR. With USB unplugged while wiring,
 
 1. Close Arduino IDE's Serial Monitor and Serial Plotter so the dashboard can open the port.
 2. Open the dashboard on the same computer as the Uno. Click **Connect Arduino** and choose the USB serial port shown in Arduino IDE under **Tools > Port**. On Windows the name is usually `COM` followed by a number. If the list is empty, check the USB data cable, reconnect the board and click **Refresh ports**.
+   In Chrome or Edge, the browser shows its own port list and reads the Uno directly (Web Serial). This is the fastest path. Other browsers use the GripLab server and its port list. The Uno restarts when the port opens, so readings begin after about 2 seconds.
 3. In **Sensor setup**, match all four pads to the actual glove locations. Press each pad individually and check that the intended channel responds.
 4. Put on the glove, relax your hand and click **Zero sensors** while the pads are unloaded. Repeat after reconnecting or moving the pads.
 5. Record all seven grips with the same duration, glove layout, pen and writing sample. Rest between trials and optionally rate comfort from 1 to 5.

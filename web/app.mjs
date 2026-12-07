@@ -450,6 +450,7 @@ async function readPort(connection, stream) {
   try {
     const reader = stream.getReader();
     connection.reader = reader;
+    controller.signal.addEventListener('abort', () => { reader.cancel().catch(() => {}); }, { once: true });
     while (!controller.signal.aborted) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -482,6 +483,7 @@ async function readPort(connection, stream) {
   } finally {
     connection.reader?.releaseLock();
     controller.abort();
+    await connection.port?.close().catch(() => {});
     if (state.connection === connection) {
       const wasRecording = Boolean(state.trial);
       state.connection = null;
@@ -508,9 +510,50 @@ function toggleDevice() {
     notice('Finish or cancel the current recording before switching sources.');
     return;
   }
+  if ('serial' in navigator) {
+    void connectWebSerial();
+    return;
+  }
   if (usbDialog.open) return;
   usbDialog.showModal();
   void refreshPorts();
+}
+
+// Chrome and Edge read the Uno directly with Web Serial. Each line reaches the page
+// as soon as the board sends it, without the Node server relaying it over HTTP.
+async function connectWebSerial() {
+  let port;
+  try {
+    port = await navigator.serial.requestPort();
+  } catch {
+    notice('No USB port selected. Plug in the Uno, click Connect Arduino and choose its port.');
+    return;
+  }
+  state.connecting = true;
+  render();
+  try {
+    await port.open({ baudRate: 115200 });
+  } catch {
+    state.connecting = false;
+    render();
+    notice("Could not open the port. Close Arduino IDE's Serial Monitor or Plotter and try again.");
+    return;
+  }
+  state.connecting = false;
+  startConnection({ path: 'USB', controller: new AbortController(), reader: null, port }, port.readable);
+}
+
+function startConnection(connection, stream) {
+  state.connection = connection;
+  state.source = 'arduino';
+  state.zero = null;
+  state.live = [];
+  void readPort(connection, stream);
+  render();
+  $('[data-action="device"]')?.focus();
+  notice(connection.port
+    ? 'Arduino connected. The board restarts on connect, so readings begin after about 2 seconds. Then zero the glove in Sensor setup.'
+    : `Arduino connected on ${connection.path}. Zero the glove in Sensor setup.`);
 }
 
 async function refreshPorts() {
@@ -575,17 +618,10 @@ $('#usb-form').addEventListener('submit', async (event) => {
     if (!response.ok) throw new Error((await response.json()).error);
     if (!response.body) throw new Error('Could not start the USB serial stream.');
     if (controller.signal.aborted) return;
-    state.connection = { path, controller, reader: null };
-    state.source = 'arduino';
-    state.zero = null;
-    state.live = [];
     portOpenRequest = null;
     state.connecting = false;
     usbDialog.close();
-    void readPort(state.connection, response.body);
-    render();
-    $('[data-action="device"]')?.focus();
-    notice(`Arduino connected on ${path}. Zero the glove in Sensor setup.`);
+    startConnection({ path, controller, reader: null }, response.body);
   } catch (error) {
     if (!controller.signal.aborted) {
       $('#usb-status').textContent = error.message || `Could not open ${path}. Reconnect the Arduino and try again.`;
